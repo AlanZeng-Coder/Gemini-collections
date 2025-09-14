@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>我的在线错题本</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background-color: #f0f2f5; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 20px; box-sizing: border-box; }
+        .container { background-color: white; padding: 40px; border-radius: 12px; box-shadow: 0 6px 20px rgba(0,0,0,0.1); width: 100%; max-width: 800px; }
+        h1 { color: #333; border-bottom: 2px solid #eee; padding-bottom: 15px; }
+        #question { color: #1a1a1a; font-size: 1.6em; margin-bottom: 15px; line-height: 1.4; }
+        #answer { color: #555; font-size: 1.1em; line-height: 1.7; white-space: pre-wrap; }
+        .loading { color: #aaa; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>最新错题</h1>
+        <h2 id="question" class="loading">正在从云端加载中...</h2>
+        <p id="answer"></p>
+    </div>
+    <script>
+        const questionElement = document.getElementById('question');
+        const answerElement = document.getElementById('answer');
+        const backendUrl = '/api/latest';
+        async function fetchLatestQA() {
+            try {
+                const response = await fetch(backendUrl);
+                const data = await response.json();
+                questionElement.textContent = data.question;
+                answerElement.textContent = data.answer;
+                questionElement.classList.remove('loading');
+            } catch (error) {
+                console.error("获取数据失败:", error);
+                questionElement.textContent = "获取数据失败，请检查后端服务是否正常。";
+            }
+        }
+        fetchLatestQA();
+        setInterval(fetchLatestQA, 5000);
+    </script>
+</body>
+</html>
